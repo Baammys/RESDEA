@@ -1,0 +1,22 @@
+========================================================================
+              RESDEA - DATA & ENTRY AUTOMATION ENGINE
+                 MSF & Weekly Summarizer for DHIS2
+========================================================================
+
+NO INSTALLATION OR SETUP REQUIRED!
+This application is 100% portable and self-contained. It runs immediately on any Windows PC.
+
+HOW TO RUN:
+Option 1: Double-click "RESDEA.exe" (or "RESDEA.bat").
+Option 2: Double-click "Create_Desktop_Shortcut.bat" once to place a permanent Sparrow shortcut 
+          on your Windows Desktop.
+
+The reporting portal will automatically launch in your default web browser 
+at http://127.0.0.1:8765.
+
+HOW TO USE:
+1. Navigate directly to Weekly Performance Tracker (WPT), Monthly Summary Form (MSF), or Overview & Uploads.
+2. Select your Facility Name and choose your reporting period.
+3. Review disaggregated indicator matrices, check DHIS2 live comparisons, and push approved data.
+4. Click "Export Excel" to save formatted multi-tab workbooks, or click "Export PDF" for landscape print-ready documentation.
+========================================================================

@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DIRA_SUB - Health Facility MSF & DPT Summarizer</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-light: #f0f9ff;
+      --primary-border: #bae6fd;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --success: #059669;
+      --success-light: #ecfdf5;
+      --male-blue: #1d4ed8;
+      --male-bg: #eff6ff;
+      --female-pink: #be185d;
+      --female-bg: #fdf2f8;
+      --total-green: #0f766e;
+      --total-bg: #f0fdf4;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: var(--slate-800);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Navigation Header */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon-img {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 2px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--slate-900);
+      letter-spacing: -0.3px;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--slate-500);
+      font-weight: 500;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1440px;
+      margin: 16px auto;
+      padding: 0 24px 40px 24px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    /* Cards */
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .step-header-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .step-number {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--slate-800);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+    .card-desc {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 1px;
+    }
+    .card-body {
+      padding: 18px 20px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--slate-300);
+      border-radius: 10px;
+      padding: 24px 20px;
+      text-align: center;
+      background: var(--slate-50);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .dropzone svg {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 8px auto;
+      color: var(--primary);
+    }
+    .dropzone h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--slate-800);
+      margin-bottom: 2px;
+    }
+    .dropzone p {
+      font-size: 12px;
+      color: var(--slate-500);
+    }
+
+    /* File Grid */
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .file-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: #ffffff;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .file-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 6px;
+      border-radius: 4px;
+      background: var(--primary-light);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .file-meta-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-900);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-meta-sub {
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      align-items: flex-end;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+    .form-group select, .form-group input {
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 13px;
+      color: var(--slate-800);
+      background-color: #ffffff;
+      outline: none;
+      transition: border 0.15s ease;
+      font-family: inherit;
+    }
+    .form-group select:focus, .form-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-pdf {
+      background: #dc2626;
+      color: white;
+      box-shadow: 0 2px 4px rgba(220, 38, 38, 0.25);
+    }
+    .btn-pdf:hover {
+      background: #b91c1c;
+    }
+    .btn-outline {
+      background: #ffffff;
+      border-color: var(--border);
+      color: var(--slate-700);
+    }
+    .btn-outline:hover {
+      background: var(--slate-50);
+      border-color: var(--slate-300);
+    }
+    .btn-excel {
+      background: #107c41;
+      color: white;
+      box-shadow: 0 2px 4px rgba(16, 124, 65, 0.25);
+    }
+    .btn-excel:hover {
+      background: #0d6334;
+    }
+
+    /* View Switcher Tabs */
+    .view-switcher {
+      display: flex;
+      background: var(--slate-100);
+      padding: 4px;
+      border-radius: 8px;
+      gap: 4px;
+      margin-bottom: 16px;
+      width: fit-content;
+    }
+    .view-btn {
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--slate-600);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .view-btn.active {
+      background: #ffffff;
+      color: var(--slate-900);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    /* Sub Tabs */
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .sub-tab-btn {
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--slate-500);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .sub-tab-btn:hover {
+      color: var(--slate-800);
+    }
+    .sub-tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Pill Selector for nested forms */
+    .pill-group {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 20px;
+      border: 1px solid var(--slate-200);
+      background: #ffffff;
+      color: var(--slate-600);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover {
+      background: var(--slate-50);
+      border-color: var(--slate-300);
+    }
+    .pill-btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* KPI Cards */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--slate-50);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--slate-500);
+      letter-spacing: 0.5px;
+    }
+    .kpi-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-top: 4px;
+    }
+
+    /* Disaggregated Matrix Table */
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      max-height: 600px;
+    }
+    table.matrix-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12px;
+      text-align: right;
+    }
+    table.matrix-table th, table.matrix-table td {
+      padding: 7px 10px;
+      border-right: 1px solid var(--slate-200);
+      border-bottom: 1px solid var(--slate-200);
+      white-space: nowrap;
+    }
+    table.matrix-table th {
+      background: var(--slate-100);
+      color: var(--slate-700);
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    table.matrix-table th.indicator-col, table.matrix-table td.indicator-col {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      z-index: 25;
+      background: #ffffff;
+      min-width: 280px;
+      max-width: 380px;
+      white-space: normal;
+      font-weight: 500;
+    }
+    table.matrix-table th.indicator-col {
+      background: var(--slate-100);
+      z-index: 30;
+      font-weight: 700;
+    }
+    table.matrix-table th.super-male {
+      background: var(--male-bg);
+      color: var(--male-blue);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid #bfdbfe;
+    }
+    table.matrix-table th.super-female {
+      background: var(--female-bg);
+      color: var(--female-pink);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid #fbcfe8;
+    }
+    table.matrix-table th.super-total {
+      background: var(--total-bg);
+      color: var(--total-green);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid #bbf7d0;
+    }
+    table.matrix-table td.has-value {
+      background: #eff6ff;
+      color: var(--male-blue);
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    table.matrix-table td.has-value-female {
+      background: #fdf2f8;
+      color: var(--female-pink);
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    table.matrix-table td.total-cell {
+      background: var(--slate-50);
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    table.matrix-table tr:hover td {
+      background-color: #f8fafc;
+    }
+
+    /* Print Header - Hidden on screen */
+    .print-only-header {
+      display: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--slate-900);
+      color: white;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      z-index: 110;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+    .toast.active { display: block; }
+
+    /* Print Media Queries for Perfect PDF Export */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 6mm 8mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      header, .dropzone, .file-grid, #step1Card, #step2Card, .btn, .view-switcher, .sub-tabs, .pill-group {
+        display: none !important;
+      }
+      main {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+      }
+      .card {
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+      .card-header {
+        display: none !important;
+      }
+      .card-body {
+        padding: 0 !important;
+      }
+      .table-container {
+        overflow: visible !important;
+        max-height: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 0 !important;
+      }
+      table.matrix-table {
+        font-size: 9.5px !important;
+        width: 100% !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      table.matrix-table th, table.matrix-table td {
+        padding: 4px 6px !important;
+        border-right: 1px solid #cbd5e1 !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+      }
+      table.matrix-table th.indicator-col, table.matrix-table td.indicator-col {
+        position: static !important;
+        max-width: none !important;
+        min-width: 220px !important;
+      }
+      .print-only-header {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+        border-bottom: 2px solid #0f172a;
+      }
+      .print-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .print-brand img {
+        width: 36px;
+        height: 36px;
+      }
+      .print-meta {
+        text-align: right;
+        font-size: 10px;
+        color: #334155;
+        line-height: 1.4;
+      }
+      .print-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: #0f172a;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="/sparrow.png" alt="Sparrow" class="brand-icon-img" onerror="this.outerHTML='<div class=\'brand-icon-img\' style=\'display:flex;align-items:center;justify-content:center;background:#0284c7;color:white;font-weight:800;\'>D</div>'">
+        <div>
+          <div class="brand-title">DIRA_SUB</div>
+          <div class="brand-sub">Health Facility MSF & DPT Summarizer</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button class="btn btn-pdf" onclick="exportPdf()" title="Print or save current active report design to PDF">
+          🖨️ Export Report to PDF
+        </button>
+        <button class="btn btn-excel" onclick="downloadExcel()" title="Export all reports to multi-tab formatted Excel">
+          📊 Export Excel
+        </button>
+        <button class="btn btn-outline" style="color:#ef4444;" onclick="clearUploads()" title="Clear all uploaded files">
+          Clear Files
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- STEP 1: Upload EMR Files -->
+    <div class="card no-print" id="step1Card">
+      <div class="card-header">
+        <div class="step-header-group">
+          <div class="step-number">1</div>
+          <div>
+            <div class="card-title">Upload Facility EMR Reports</div>
+            <div class="card-desc">Upload line list files (.xlsx or .csv) for HTS, Index, RADET, PMTCT, or Child HEI</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="dropzone" id="dropArea" onclick="document.getElementById('fileInput').click()">
+          <input type="file" id="fileInput" multiple accept=".xlsx,.csv" style="display:none;" onchange="handleFileSelect(event)">
+          <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+          </svg>
+          <h3>Click to browse or drop facility EMR spreadsheets here</h3>
+          <p>Spreadsheet headers and modalities are automatically mapped according to national guidelines</p>
+        </div>
+
+        <div class="file-grid" id="fileGrid"></div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Configure Facility & Period -->
+    <div class="card no-print" id="step2Card">
+      <div class="card-header">
+        <div class="step-header-group">
+          <div class="step-number">2</div>
+          <div>
+            <div class="card-title">Select Facility & Reporting Period</div>
+            <div class="card-desc">Filter calculations by health facility and target reporting timeframe</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Reporting Facility</label>
+            <select id="facilitySelect" onchange="calculateReport()">
+              <option value="ALL">All Facilities (Consolidated)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" id="startDateInput" value="2026-09-21" onchange="calculateReport()">
+          </div>
+
+          <div class="form-group">
+            <label>End Date</label>
+            <input type="date" id="endDateInput" value="2026-09-30" onchange="calculateReport()">
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline" style="flex:1;" onclick="setPreset('week')">This Week</button>
+            <button class="btn btn-outline" style="flex:1;" onclick="setPreset('month')">This Month</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Report Display & PDF Export -->
+    <div class="card" id="step3Card">
+      <div class="card-header no-print">
+        <div class="step-header-group">
+          <div class="step-number">3</div>
+          <div>
+            <div class="card-title">Health Facility Reporting Forms</div>
+            <div class="card-desc">Designed exactly according to National DHIS MSF and Weekly Tracker specifications</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-pdf" onclick="exportPdf()">
+            🖨️ Export Report to PDF
+          </button>
+          <button class="btn btn-excel" onclick="downloadExcel()">
+            📊 Export Excel
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- Print-only Official Header -->
+        <div class="print-only-header">
+          <div class="print-brand">
+            <img src="/sparrow.png" alt="Sparrow Logo">
+            <div>
+              <div class="print-title" id="printReportTitle">Weekly Performance Tracker</div>
+              <div style="font-size:11px; color:#475569;">DIRA_SUB Health Informatics & Reporting System</div>
+            </div>
+          </div>
+          <div class="print-meta">
+            <div><b>Facility:</b> <span id="printFacilityName">All Facilities</span></div>
+            <div><b>Reporting Period:</b> <span id="printPeriodRange">2026-09-21 to 2026-09-30</span></div>
+            <div><b>Generated Date:</b> <span id="printGeneratedDate">-</span></div>
+          </div>
+        </div>
+
+        <!-- View Mode Switcher -->
+        <div class="view-switcher no-print">
+          <button class="view-btn active" id="btnViewDpt" onclick="switchView('DPT')">
+            Weekly Performance Tracker (DPT)
+          </button>
+          <button class="view-btn" id="btnViewMsf" onclick="switchView('MSF')">
+            Monthly Summary Form (MSF)
+          </button>
+        </div>
+
+        <!-- ================= DPT VIEW SECTION ================= -->
+        <div id="viewDptSection">
+          <!-- KPI Cards -->
+          <div class="kpi-row no-print" id="dptKpis"></div>
+
+          <!-- DPT Sub-tabs -->
+          <div class="sub-tabs no-print">
+            <button class="sub-tab-btn active" id="tabDptHts" onclick="switchDptSubTab('HTS')">HTS Weekly Matrix (26 Indicators)</button>
+            <button class="sub-tab-btn" id="tabDptIndex" onclick="switchDptSubTab('INDEX')">Index Testing Matrix (28 Indicators)</button>
+            <button class="sub-tab-btn" id="tabDptPmtct" onclick="switchDptSubTab('PMTCT')">PMTCT Weekly Tracker</button>
+            <button class="sub-tab-btn" id="tabDptHei" onclick="switchDptSubTab('HEI')">Child HEI Weekly Tracker</button>
+          </div>
+
+          <!-- Table Container for DPT -->
+          <div id="dptTableContainer">
+            <div class="table-container">
+              <table class="matrix-table" id="dptMatrixTable">
+                <thead id="dptTableHead"></thead>
+                <tbody id="dptTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= MSF VIEW SECTION ================= -->
+        <div id="viewMsfSection" style="display:none;">
+          <!-- MSF Sub-tabs -->
+          <div class="sub-tabs no-print">
+            <button class="sub-tab-btn active" id="tabMsfHts" onclick="switchMsfSubTab('HTS')">National HTS Summary Form</button>
+            <button class="sub-tab-btn" id="tabMsfArt" onclick="switchMsfSubTab('ART')">National ART MSF v25</button>
+            <button class="sub-tab-btn" id="tabMsfPmtct" onclick="switchMsfSubTab('PMTCT')">National PMTCT MSF</button>
+            <button class="sub-tab-btn" id="tabMsfTb" onclick="switchMsfSubTab('TB')">TB Monthly Summary Form</button>
+            <button class="sub-tab-btn" id="tabMsfPrep" onclick="switchMsfSubTab('PREP')">PrEP & PEP Summary</button>
+          </div>
+
+          <div id="msfSubContent"></div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">Notification</div>
+
+  <script>
+    let reportData = null;
+    let currentView = 'DPT';
+    let currentDptSubTab = 'HTS';
+    let currentMsfSubTab = 'HTS';
+    let currentHtsMsfPill = 'NATIONAL'; // 'NATIONAL', 'PEPFAR1', 'PEPFAR2'
+
+    const AGE_COLS = [
+      "<1.year", "1-4.years", "5-9.years", "10-14.years", "15-19.years",
+      "20-24.years", "25-29.years", "30-34.years", "35-39.years",
+      "40-44.years", "45-49.years", "50+.years"
+    ];
+
+    async function init() {
+      setupDropzone();
+      await refreshStatus();
+      await calculateReport();
+    }
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        
+        const facSelect = document.getElementById('facilitySelect');
+        const prev = facSelect.value;
+        facSelect.innerHTML = '<option value="ALL">All Facilities (Consolidated)</option>';
+        data.facilities.forEach(f => {
+          const opt = document.createElement('option');
+          opt.value = f;
+          opt.textContent = f;
+          facSelect.appendChild(opt);
+        });
+        if (data.facilities.length > 0) {
+          facSelect.value = prev && data.facilities.includes(prev) ? prev : data.facilities[0];
+        }
+
+        renderFiles(data.files);
+      } catch (e) {
+        showToast("Error connecting: " + e);
+      }
+    }
+
+    function renderFiles(files) {
+      const grid = document.getElementById('fileGrid');
+      grid.innerHTML = "";
+      const entries = Object.entries(files);
+      if (entries.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; font-size:13px; color:var(--slate-500); padding:10px 0;">No active files uploaded yet. Upload your line lists above to start.</div>`;
+        return;
+      }
+      entries.forEach(([fn, meta]) => {
+        const item = document.createElement('div');
+        item.className = 'file-item';
+        item.innerHTML = `
+          <div class="file-tag">${meta.type}</div>
+          <div style="flex:1; min-width:0;">
+            <div class="file-meta-name" title="${fn}">${fn}</div>
+            <div class="file-meta-sub">${meta.count.toLocaleString()} rows • ${meta.columns_mapped} mapped fields (${meta.size_mb} MB)</div>
+          </div>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    function setupDropzone() {
+      const dropArea = document.getElementById('dropArea');
+      ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+      });
+      function preventDefaults(e) { e.preventDefault(); e.stopPropagation(); }
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, () => dropArea.classList.add('dragover'), false);
+      });
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, () => dropArea.classList.remove('dragover'), false);
+      });
+      dropArea.addEventListener('drop', handleDrop, false);
+    }
+
+    function handleDrop(e) {
+      const dt = e.dataTransfer;
+      uploadFiles(dt.files);
+    }
+
+    function handleFileSelect(e) {
+      uploadFiles(e.target.files);
+    }
+
+    async function uploadFiles(files) {
+      if (!files.length) return;
+      showToast("Uploading and processing spreadsheet(s)...");
+      const formData = new FormData();
+      for (let i = 0; i < files.length; i++) {
+        formData.append("files", files[i]);
+      }
+
+      try {
+        const res = await fetch('/api/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        showToast(`Uploaded ${data.uploaded.length} file(s).`);
+        await refreshStatus();
+        await calculateReport();
+      } catch (e) {
+        showToast("Upload failed: " + e);
+      }
+    }
+
+    async function calculateReport() {
+      const fac = document.getElementById('facilitySelect').value;
+      const sDate = document.getElementById('startDateInput').value;
+      const eDate = document.getElementById('endDateInput').value;
+
+      try {
+        const url = `/api/report?facility=${encodeURIComponent(fac)}&start_date=${sDate}&end_date=${eDate}`;
+        const res = await fetch(url);
+        reportData = await res.json();
+        updatePrintMeta();
+        renderActiveView();
+      } catch (e) {
+        showToast("Error calculating: " + e);
+      }
+    }
+
+    function updatePrintMeta() {
+      const fac = document.getElementById('facilitySelect').value;
+      const sDate = document.getElementById('startDateInput').value;
+      const eDate = document.getElementById('endDateInput').value;
+      
+      document.getElementById('printFacilityName').textContent = fac === "ALL" ? "All Facilities (Consolidated)" : fac;
+      document.getElementById('printPeriodRange').textContent = `${sDate} to ${eDate}`;
+      document.getElementById('printGeneratedDate').textContent = new Date().toLocaleString();
+
+      let title = "Weekly Performance Tracker";
+      if (currentView === 'DPT') {
+        if (currentDptSubTab === 'HTS') title = "HTS Weekly Performance Matrix (26 Indicators)";
+        else if (currentDptSubTab === 'INDEX') title = "Index Testing Weekly Performance Matrix (28 Indicators)";
+        else if (currentDptSubTab === 'PMTCT') title = "PMTCT Weekly Tracker Form";
+        else if (currentDptSubTab === 'HEI') title = "Child HEI Weekly Performance Tracker";
+      } else {
+        if (currentMsfSubTab === 'HTS') {
+          if (currentHtsMsfPill === 'NATIONAL') title = "National HTS Monthly Summary Form";
+          else if (currentHtsMsfPill === 'PEPFAR1') title = "PEPFAR Addendum Part 1 Summary Form";
+          else title = "PEPFAR Addendum Part 2 Summary Form";
+        }
+        else if (currentMsfSubTab === 'ART') title = "National ART Monthly Summary Form v25";
+        else if (currentMsfSubTab === 'PMTCT') title = "National PMTCT Monthly Summary Form";
+        else if (currentMsfSubTab === 'TB') title = "TB Monthly Summary Form";
+        else if (currentMsfSubTab === 'PREP') title = "PrEP & PEP Monthly Summary Form";
+      }
+      document.getElementById('printReportTitle').textContent = title;
+    }
+
+    function setPreset(type) {
+      if (type === 'week') {
+        document.getElementById('startDateInput').value = "2026-09-21";
+        document.getElementById('endDateInput').value = "2026-09-27";
+      } else if (type === 'month') {
+        document.getElementById('startDateInput').value = "2026-09-01";
+        document.getElementById('endDateInput').value = "2026-09-30";
+      }
+      calculateReport();
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.getElementById('btnViewDpt').classList.toggle('active', view === 'DPT');
+      document.getElementById('btnViewMsf').classList.toggle('active', view === 'MSF');
+      document.getElementById('viewDptSection').style.display = view === 'DPT' ? 'block' : 'none';
+      document.getElementById('viewMsfSection').style.display = view === 'MSF' ? 'block' : 'none';
+      updatePrintMeta();
+      renderActiveView();
+    }
+
+    function switchDptSubTab(tab) {
+      currentDptSubTab = tab;
+      ['tabDptHts', 'tabDptIndex', 'tabDptPmtct', 'tabDptHei'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      });
+      const activeEl = document.getElementById(`tabDpt${tab.charAt(0) + tab.slice(1).toLowerCase()}`);
+      if (activeEl) activeEl.classList.add('active');
+      updatePrintMeta();
+      renderDptContent();
+    }
+
+    function switchMsfSubTab(tab) {
+      currentMsfSubTab = tab;
+      ['tabMsfHts', 'tabMsfArt', 'tabMsfPmtct', 'tabMsfTb', 'tabMsfPrep'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      });
+      const activeEl = document.getElementById(`tabMsf${tab.charAt(0) + tab.slice(1).toLowerCase()}`);
+      if (activeEl) activeEl.classList.add('active');
+      updatePrintMeta();
+      renderMsfContent();
+    }
+
+    function switchHtsPill(pill) {
+      currentHtsMsfPill = pill;
+      updatePrintMeta();
+      renderMsfHts();
+    }
+
+    function renderActiveView() {
+      if (!reportData) return;
+      if (currentView === 'DPT') {
+        renderDptKpis();
+        renderDptContent();
+      } else {
+        renderMsfContent();
+      }
+    }
+
+    function renderDptKpis() {
+      const htsSum = reportData.weekly_tracker?.hts?.summary || {};
+      const idxSum = reportData.weekly_tracker?.index_testing?.summary || {};
+
+      document.getElementById('dptKpis').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-title">HTS Total Tested</div>
+          <div class="kpi-value">${htsSum.HTS_TST || 0}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">HTS Positive</div>
+          <div class="kpi-value" style="color:#ef4444;">${htsSum.HTS_TST_POS || 0}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">HTS Positivity Yield</div>
+          <div class="kpi-value" style="color:var(--primary);">${htsSum.HTS_Yield || '0%'}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Index Contacts Elicited</div>
+          <div class="kpi-value" style="color:var(--success);">${idxSum.CONTACTS_ELICITED || 0}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Index Contacts Tested</div>
+          <div class="kpi-value">${idxSum.CONTACTS_TESTED || 0}</div>
+        </div>
+      `;
+    }
+
+    function renderDptContent() {
+      const container = document.getElementById('dptTableContainer');
+      if (currentDptSubTab === 'HTS' || currentDptSubTab === 'INDEX') {
+        container.innerHTML = `
+          <div class="table-container">
+            <table class="matrix-table" id="dptMatrixTable">
+              <thead id="dptTableHead"></thead>
+              <tbody id="dptTableBody"></tbody>
+            </table>
+          </div>
+        `;
+        renderDptGenderMatrix();
+      } else if (currentDptSubTab === 'PMTCT') {
+        renderDptPmtctWeekly(container);
+      } else if (currentDptSubTab === 'HEI') {
+        renderDptHeiWeekly(container);
+      }
+    }
+
+    function renderDptGenderMatrix() {
+      const rows = currentDptSubTab === 'HTS'
+        ? (reportData.dpt?.hts_matrix || [])
+        : (reportData.dpt?.index_matrix || []);
+
+      const thead = document.getElementById('dptTableHead');
+      const tbody = document.getElementById('dptTableBody');
+
+      let h1 = `<tr><th rowspan="2" class="indicator-col">Indicator / Service Point</th><th colspan="12" class="super-male">Male</th><th colspan="12" class="super-female">Female</th><th colspan="3" class="super-total">Totals</th></tr>`;
+      let h2 = `<tr>`;
+      AGE_COLS.forEach(a => h2 += `<th style="background:var(--male-bg); color:var(--male-blue); font-size:11px;">${a.replace('.years','').replace('.year','')}</th>`);
+      AGE_COLS.forEach(a => h2 += `<th style="background:var(--female-bg); color:var(--female-pink); font-size:11px;">${a.replace('.years','').replace('.year','')}</th>`);
+      h2 += `<th style="background:var(--total-bg); color:var(--total-green); font-size:11px;">Male</th><th style="background:var(--total-bg); color:var(--total-green); font-size:11px;">Female</th><th style="background:var(--total-bg); color:var(--total-green); font-size:11px;">Grand</th></tr>`;
+      thead.innerHTML = h1 + h2;
+
+      tbody.innerHTML = "";
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="28" style="text-align:center; padding:20px; color:var(--slate-500);">No indicators matching filter criteria.</td></tr>`;
+        return;
+      }
+
+      rows.forEach(r => {
+        let tr = `<tr><td class="indicator-col">${r.indicator}</td>`;
+        AGE_COLS.forEach(a => {
+          const val = r.male[a] || 0;
+          tr += `<td class="${val > 0 ? 'has-value' : ''}">${val > 0 ? val : 0}</td>`;
+        });
+        AGE_COLS.forEach(a => {
+          const val = r.female[a] || 0;
+          tr += `<td class="${val > 0 ? 'has-value-female' : ''}">${val > 0 ? val : 0}</td>`;
+        });
+        tr += `<td class="total-cell" style="color:var(--male-blue);">${r.male_total}</td>`;
+        tr += `<td class="total-cell" style="color:var(--female-pink);">${r.female_total}</td>`;
+        tr += `<td class="total-cell" style="color:var(--slate-900); font-weight:800; background:var(--total-bg);">${r.grand_total}</td>`;
+        tr += `</tr>`;
+        tbody.innerHTML += tr;
+      });
+    }
+
+    function renderDptPmtctWeekly(container) {
+      const pmtct = reportData.dpt?.pmtct_weekly || {};
+      const t1 = pmtct.table1 || { columns: [], rows: [] };
+      const t2 = pmtct.table2 || { columns: [], rows: [] };
+
+      let html = `<div style="display:flex; flex-direction:column; gap:20px;">`;
+
+      // Table 1: PMTCT_STAT
+      html += `
+        <div style="background:#ffffff; border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+          <div style="padding:12px 16px; background:var(--slate-100); font-weight:700; font-size:13px; color:var(--slate-800); border-bottom:1px solid var(--border);">
+            Table 1: PMTCT_STAT HIV Testing & Entry Status
+          </div>
+          <div class="table-container">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th class="indicator-col">Indicator</th>
+                  ${t1.columns.map(c => `<th>${c.replace('.years','')}</th>`).join('')}
+                  <th style="background:var(--total-bg); color:var(--total-green);">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${t1.rows.map(r => `
+                  <tr>
+                    <td class="indicator-col">${r.indicator}</td>
+                    ${t1.columns.map(c => {
+                      const v = r.values[c] || 0;
+                      return `<td class="${v > 0 ? 'has-value' : ''}">${v}</td>`;
+                    }).join('')}
+                    <td class="total-cell" style="background:var(--total-bg); font-weight:800;">${r.total}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      // Table 2: Maternal ART
+      html += `
+        <div style="background:#ffffff; border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+          <div style="padding:12px 16px; background:var(--slate-100); font-weight:700; font-size:13px; color:var(--slate-800); border-bottom:1px solid var(--border);">
+            Table 2: Maternal ART Initiation & Prior Treatment Status
+          </div>
+          <div class="table-container">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th class="indicator-col">Indicator</th>
+                  ${t2.columns.map(c => `<th>${c.replace('.years','')}</th>`).join('')}
+                  <th style="background:var(--total-bg); color:var(--total-green);">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${t2.rows.map(r => `
+                  <tr>
+                    <td class="indicator-col">${r.indicator}</td>
+                    ${t2.columns.map(c => {
+                      const v = r.values[c] || 0;
+                      return `<td class="${v > 0 ? 'has-value' : ''}">${v}</td>`;
+                    }).join('')}
+                    <td class="total-cell" style="background:var(--total-bg); font-weight:800;">${r.total}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function renderDptHeiWeekly(container) {
+      const hei = reportData.dpt?.hei_weekly || { single_values: [], disaggregated: [] };
+      
+      let html = `<div style="display:flex; flex-direction:column; gap:20px;">`;
+
+      // Disaggregated Section
+      html += `
+        <div style="background:#ffffff; border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+          <div style="padding:12px 16px; background:var(--slate-100); font-weight:700; font-size:13px; color:var(--slate-800); border-bottom:1px solid var(--border);">
+            ARV Prophylaxis Timing Disaggregation (Male / Female)
+          </div>
+          <div class="table-container">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th class="indicator-col">Indicator</th>
+                  <th class="super-male">Male</th>
+                  <th class="super-female">Female</th>
+                  <th style="background:var(--total-bg); color:var(--total-green);">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${hei.disaggregated.map(r => `
+                  <tr>
+                    <td class="indicator-col">${r.label}</td>
+                    <td class="${r.male > 0 ? 'has-value' : ''}">${r.male}</td>
+                    <td class="${r.female > 0 ? 'has-value-female' : ''}">${r.female}</td>
+                    <td class="total-cell" style="background:var(--total-bg); font-weight:800;">${r.total}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      // Single Values Section
+      html += `
+        <div style="background:#ffffff; border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+          <div style="padding:12px 16px; background:var(--slate-100); font-weight:700; font-size:13px; color:var(--slate-800); border-bottom:1px solid var(--border);">
+            DNA PCR Testing & Care Linkage Tracker
+          </div>
+          <div class="table-container">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th class="indicator-col">HEI Weekly Indicator</th>
+                  <th style="width:140px; text-align:right;">Reported Count</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${hei.single_values.map(r => `
+                  <tr>
+                    <td class="indicator-col">${r.label}</td>
+                    <td class="${r.value > 0 ? 'has-value' : ''}" style="text-align:right; font-family:'JetBrains Mono';">${r.value}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function renderMsfContent() {
+      const container = document.getElementById('msfSubContent');
+      if (currentMsfSubTab === 'HTS') {
+        renderMsfHts();
+      } else if (currentMsfSubTab === 'ART') {
+        renderMsfArt(container);
+      } else if (currentMsfSubTab === 'PMTCT') {
+        renderMsfPmtct(container);
+      } else if (currentMsfSubTab === 'TB') {
+        renderMsfTb(container);
+      } else if (currentMsfSubTab === 'PREP') {
+        renderMsfPrep(container);
+      }
+    }
+
+    function renderMsfHts() {
+      const container = document.getElementById('msfSubContent');
+      const htsObj = reportData.msf?.hts_msf || {};
+      
+      let gridData = htsObj.national_hts || {};
+      if (currentHtsMsfPill === 'PEPFAR1') gridData = htsObj.pepfar_part1 || {};
+      else if (currentHtsMsfPill === 'PEPFAR2') gridData = htsObj.pepfar_part2 || {};
+
+      const cols = gridData.columns || [];
+      const negSec = gridData.negative_section || {};
+      const posSec = gridData.positive_section || {};
+
+      let html = `
+        <div class="pill-group no-print">
+          <button class="pill-btn ${currentHtsMsfPill === 'NATIONAL' ? 'active' : ''}" onclick="switchHtsPill('NATIONAL')">
+            National HTS MSF Form
+          </button>
+          <button class="pill-btn ${currentHtsMsfPill === 'PEPFAR1' ? 'active' : ''}" onclick="switchHtsPill('PEPFAR1')">
+            PEPFAR Addendum Part 1
+          </button>
+          <button class="pill-btn ${currentHtsMsfPill === 'PEPFAR2' ? 'active' : ''}" onclick="switchHtsPill('PEPFAR2')">
+            PEPFAR Addendum Part 2
+          </button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:20px;">
+      `;
+
+      [negSec, posSec].forEach(sec => {
+        html += `
+          <div style="background:#ffffff; border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+            <div style="padding:12px 16px; background:var(--slate-100); font-weight:700; font-size:13px; color:var(--slate-800); border-bottom:1px solid var(--border);">
+              ${sec.title || 'Summary Section'}
+            </div>
+            <div class="table-container">
+              <table class="matrix-table">
+                <thead>
+                  <tr>
+                    <th class="indicator-col">Age Group (years)</th>
+                    ${cols.map(c => `<th>${c}</th>`).join('')}
+                    <th style="background:var(--total-bg); color:var(--total-green);">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${(sec.rows || []).map(r => `
+                    <tr style="${r.age_group === 'Total' ? 'background:#f8fafc; font-weight:700;' : ''}">
+                      <td class="indicator-col" style="${r.age_group === 'Total' ? 'font-weight:700;' : ''}">${r.age_group}</td>
+                      ${cols.map(c => {
+                        const val = r.values[c] || 0;
+                        return `<td class="${val > 0 ? 'has-value' : ''}">${val}</td>`;
+                      }).join('')}
+                      <td class="total-cell" style="background:var(--total-bg); font-weight:800;">${r.total}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function renderMsfArt(container) {
+      const art = reportData.msf?.national_art_msf_v25 || {};
+      const sum = art.summary || {};
+      const cols = art.columns || ["<1", "1-4", "5-9", "10-14", "15-19", "20-24", "25-49", "50+"];
+
+      const art1 = art.art1_newly_started || { male: {}, female: {}, male_total: 0, female_total: 0, grand_total: 0 };
+      const art2 = art.art2_currently_on_art || {};
+      const l1 = art2.first_line || { male: {}, female: {}, total: 0 };
+      const l2 = art2.second_line || { male: {}, female: {}, total: 0 };
+      const l3 = art2.third_line || { male: {}, female: {}, total: 0 };
+
+      let html = `
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <!-- KPI Summary Row -->
+          <div class="kpi-row no-print">
+            <div class="kpi-card"><div class="kpi-title">TX_NEW</div><div class="kpi-value">${sum.TX_NEW || 0}</div></div>
+            <div class="kpi-card"><div class="kpi-title">TX_CURR</div><div class="kpi-value" style="color:var(--primary);">${sum.TX_CURR || 0}</div></div>
+            <div class="kpi-card"><div class="kpi-title">MMD &ge; 6 Months</div><div class="kpi-value" style="color:var(--success);">${sum.MMD_GE_6M || 0}</div></div>
+            <div class="kpi-card"><div class="kpi-title">VL Results Available</div><div class="kpi-value">${sum.VL_RESULT_AVAILABLE || 0}</div></div>
+            <div class="kpi-card"><div class="kpi-title">Suppression Rate</div><div class="kpi-value" style="color:var(--success);">${sum.VIRAL_SUPPRESSION_RATE || '0%'}</div></div>
+          </div>
+
+          <!-- Table ART 1: Newly Started on ART -->
+          <div style="background:#ffffff; border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+            <div style="padding:12px 16px; background:var(--slate-100); font-weight:700; font-size:13px; color:var(--slate-800); border-bottom:1px solid var(--border);">
+              ART 1: Number of clients newly initiated on ART during the reporting period (TX_NEW)
+            </div>
+            <div class="table-container">
+              <table class="matrix-table">
+                <thead>
+                  <tr>
+                    <th class="indicator-col">Sex</th>
+                    ${cols.map(c => `<th>${c}</th>`).join('')}
+                    <th style="background:var(--total-bg); color:var(--total-green);">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="indicator-col" style="color:var(--male-blue); font-weight:600;">Male</td>
+                    ${cols.map(c => `<td class="${art1.male[c] > 0 ? 'has-value' : ''}">${art1.male[c] || 0}</td>`).join('')}
+                    <td class="total-cell" style="color:var(--male-blue); font-weight:800;">${art1.male_total || 0}</td>
+                  </tr>
+                  <tr>
+                    <td class="indicator-col" style="color:var(--female-pink); font-weight:600;">Female</td>
+                    ${cols.map(c => `<td class="${art1.female[c] > 0 ? 'has-value-female' : ''}">${art1.female[c] || 0}</td>`).join('')}
+                    <td class="total-cell" style="color:var(--female-pink); font-weight:800;">${art1.female_total || 0}</td>
+                  </tr>
+                  <tr style="background:#f8fafc; font-weight:700;">
+                    <td class="indicator-col">Total (TX_NEW)</td>
+                    ${cols.map(c => `<td class="total-cell">${(art1.male[c] || 0) + (art1.female[c] || 0)}</td>`).join('')}
+                    <td class="total-cell" style="background:var(--total-bg); font-weight:800;">${art1.grand_total || 0}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Table ART 2: Currently on ART by Regimen Line (TX_CURR) -->
+          <div style="background:#ffffff; border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+            <div style="padding:12px 16px; background:var(--slate-100); font-weight:700; font-size:13px; color:var(--slate-800); border-bottom:1px solid var(--border);">
+              ART 2: Number of clients currently active on ART at the end of the reporting period (TX_CURR)
+            </div>
+            <div class="table-container">
+              <table class="matrix-table">
+                <thead>
+                  <tr>
+                    <th class="indicator-col">Regimen Line</th>
+                    <th class="super-male">Male Total</th>
+                    <th class="super-female">Female Total</th>
+                    <th style="background:var(--total-bg); color:var(--total-green);">Line Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="indicator-col">1st Line Regimen Active</td>
+                    <td class="${l1.male_total > 0 ? 'has-value' : ''}">${l1.male_total || 0}</td>
+                    <td class="${l1.female_total > 0 ? 'has-value-female' : ''}">${l1.female_total || 0}</td>
+                    <td class="total-cell">${l1.total || 0}</td>
+                  </tr>
+                  <tr>
+                    <td class="indicator-col">2nd Line Regimen Active</td>
+                    <td class="${l2.male_total > 0 ? 'has-value' : ''}">${l2.male_total || 0}</td>
+                    <td class="${l2.female_total > 0 ? 'has-value-female' : ''}">${l2.female_total || 0}</td>
+                    <td class="total-cell">${l2.total || 0}</td>
+                  </tr>
+                  <tr>
+                    <td class="indicator-col">3rd Line Regimen Active</td>
+                    <td class="${l3.male_total > 0 ? 'has-value' : ''}">${l3.male_total || 0}</td>
+                    <td class="${l3.female_total > 0 ? 'has-value-female' : ''}">${l3.female_total || 0}</td>
+                    <td class="total-cell">${l3.total || 0}</td>
+                  </tr>
+                  <tr style="background:#f8fafc; font-weight:800;">
+                    <td class="indicator-col">Total Currently Active (TX_CURR)</td>
+                    <td class="total-cell" style="color:var(--male-blue);">${(l1.male_total || 0) + (l2.male_total || 0) + (l3.male_total || 0)}</td>
+                    <td class="total-cell" style="color:var(--female-pink);">${(l1.female_total || 0) + (l2.female_total || 0) + (l3.female_total || 0)}</td>
+                    <td class="total-cell" style="background:var(--total-bg); font-weight:800;">${art2.tx_curr_total || 0}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+      container.innerHTML = html;
+    }
+
+    function renderMsfPmtct(container) {
+      const pm = reportData.msf?.national_pmtct_msf?.summary || {};
+      container.innerHTML = `
+        <div style="background:#ffffff; border:1px solid var(--border); border-radius:8px; overflow:hidden; max-width:800px;">
+          <div style="padding:14px 18px; background:var(--slate-100); font-weight:700; font-size:14px; border-bottom:1px solid var(--border);">
+            National PMTCT Monthly Summary Form
+          </div>
+          <table class="matrix-table" style="text-align:left;">
+            <tbody>
+              <tr><td class="indicator-col">PMTCT_STAT_D (ANC 1 Attendees)</td><td class="number-val" style="text-align:right;">${pm.PMTCT_STAT_D || 0}</td></tr>
+              <tr><td class="indicator-col">Known HIV Positive at Entry</td><td class="number-val" style="text-align:right;">${pm.KNOWN_POS || 0}</td></tr>
+              <tr><td class="indicator-col">Tested for HIV in ANC</td><td class="number-val" style="text-align:right;">${pm.TESTED_IN_ANC || 0}</td></tr>
+              <tr><td class="indicator-col">Newly Tested Positive</td><td class="number-val" style="text-align:right; color:#ef4444;">${pm.TESTED_POS || 0}</td></tr>
+              <tr><td class="indicator-col">Newly Tested Negative</td><td class="number-val" style="text-align:right;">${pm.TESTED_NEG || 0}</td></tr>
+              <tr><td class="indicator-col">Total HIV Positive Pregnant Women</td><td class="number-val" style="text-align:right; font-weight:700;">${pm.TOTAL_HIV_POS || 0}</td></tr>
+              <tr><td class="indicator-col">Maternal ART Initiated</td><td class="number-val" style="text-align:right; color:var(--success); font-weight:700;">${pm.MATERNAL_ART || 0}</td></tr>
+              <tr style="background:#f0fdf4;"><td class="indicator-col" style="font-weight:700;">Maternal ART Coverage (%)</td><td class="number-val" style="text-align:right; color:var(--success); font-weight:800;">${pm.MATERNAL_ART_COVERAGE || '0%'}</td></tr>
+              <tr><td class="indicator-col">Syphilis Tested</td><td class="number-val" style="text-align:right;">${pm.SYPHILIS_TESTED || 0}</td></tr>
+              <tr><td class="indicator-col">Syphilis Positive</td><td class="number-val" style="text-align:right;">${pm.SYPHILIS_POS || 0}</td></tr>
+              <tr><td class="indicator-col">Hepatitis B Tested</td><td class="number-val" style="text-align:right;">${pm.HBV_TESTED || 0}</td></tr>
+              <tr><td class="indicator-col">Hepatitis B Positive</td><td class="number-val" style="text-align:right;">${pm.HBV_POS || 0}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderMsfTb(container) {
+      const tb = reportData.msf?.tb_msf || { columns: [], rows: [] };
+      const cols = tb.columns || ["<1", "1-4", "5-9", "10-14", "15-19", "20-24", "25-29", "30-34", "35-39", "40-44", "45-49", "50+"];
+
+      let html = `
+        <div style="background:#ffffff; border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+          <div style="padding:14px 18px; background:var(--slate-100); font-weight:700; font-size:14px; border-bottom:1px solid var(--border);">
+            TB Monthly Summary Form (TB-HIV Collaborative Services)
+          </div>
+          <div class="table-container">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th class="indicator-col">TB Indicator</th>
+                  <th class="super-male">Male &lt;15</th>
+                  <th class="super-male">Male 15+</th>
+                  <th class="super-male">Male Total</th>
+                  <th class="super-female">Female &lt;15</th>
+                  <th class="super-female">Female 15+</th>
+                  <th class="super-female">Female Total</th>
+                  <th style="background:var(--total-bg); color:var(--total-green);">Grand Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tb.rows.map(r => `
+                  <tr>
+                    <td class="indicator-col">${r.indicator}</td>
+                    <td class="${r.m_lt15 > 0 ? 'has-value' : ''}">${r.m_lt15 || 0}</td>
+                    <td class="${r.m_15plus > 0 ? 'has-value' : ''}">${r.m_15plus || 0}</td>
+                    <td class="total-cell" style="color:var(--male-blue);">${r.m_tot || 0}</td>
+                    <td class="${r.f_lt15 > 0 ? 'has-value-female' : ''}">${r.f_lt15 || 0}</td>
+                    <td class="${r.f_15plus > 0 ? 'has-value-female' : ''}">${r.f_15plus || 0}</td>
+                    <td class="total-cell" style="color:var(--female-pink);">${r.f_tot || 0}</td>
+                    <td class="total-cell" style="background:var(--total-bg); font-weight:800;">${r.total || 0}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      container.innerHTML = html;
+    }
+
+    function renderMsfPrep(container) {
+      const prep = reportData.msf?.prep_pep?.summary || {};
+      container.innerHTML = `
+        <div style="background:#ffffff; border:1px solid var(--border); border-radius:8px; overflow:hidden; max-width:700px;">
+          <div style="padding:14px 18px; background:var(--slate-100); font-weight:700; font-size:14px; border-bottom:1px solid var(--border);">
+            PrEP and PEP Monthly Summary Form
+          </div>
+          <table class="matrix-table" style="text-align:left;">
+            <tbody>
+              <tr><td class="indicator-col">PrEP_NEW (Newly Initiated on PrEP)</td><td class="number-val" style="text-align:right;">${prep.PrEP_NEW || 0}</td></tr>
+              <tr><td class="indicator-col">PrEP_CT (Currently on PrEP)</td><td class="number-val" style="text-align:right;">${prep.PrEP_CT || 0}</td></tr>
+              <tr><td class="indicator-col">PEP Dispensed (Post-Exposure Prophylaxis)</td><td class="number-val" style="text-align:right;">${prep.PEP_DISPENSED || 0}</td></tr>
+              <tr><td class="indicator-col">PEP Completed Course</td><td class="number-val" style="text-align:right;">${prep.PEP_COMPLETED || 0}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function exportPdf() {
+      updatePrintMeta();
+      window.print();
+    }
+
+    function downloadExcel() {
+      const fac = document.getElementById('facilitySelect').value;
+      const sDate = document.getElementById('startDateInput').value;
+      const eDate = document.getElementById('endDateInput').value;
+      window.location.href = `/api/export-excel?facility=${encodeURIComponent(fac)}&start_date=${sDate}&end_date=${eDate}`;
+    }
+
+    async function clearUploads() {
+      if (!confirm("Are you sure you want to clear all uploaded files?")) return;
+      await fetch('/api/clear');
+      await refreshStatus();
+      await calculateReport();
+      showToast("All files cleared.");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('active');
+      setTimeout(() => t.classList.remove('active'), 3500);
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
